@@ -4,6 +4,7 @@ import { BellPlus, Info, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -103,18 +104,19 @@ export function InsightsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">AI Maintenance Planner</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Personalised maintenance suggestions. Reminders are never created automatically — you choose what to keep.
-          </p>
-        </div>
-        <Button onClick={() => generateMut.mutate()} disabled={generateMut.isPending}>
-          <RefreshCw className={`h-4 w-4 ${generateMut.isPending ? "animate-spin" : ""}`} />
-          {generateMut.isPending ? "Generating plan…" : "Generate maintenance plan"}
-        </Button>
-      </div>
+      <PageHero
+        eyebrow="AI Maintenance Planner"
+        title="Smart Upkeep Suggestions"
+        description="Personalised maintenance suggestions grounded in your records and seasonal guidance. Nothing is scheduled without your confirmation."
+        icon={<Sparkles className="h-6 w-6" />}
+        image="/images/feature-planner.jpg"
+        actions={
+          <Button onClick={() => generateMut.mutate()} disabled={generateMut.isPending}>
+            <RefreshCw className={`h-4 w-4 ${generateMut.isPending ? "animate-spin" : ""}`} />
+            {generateMut.isPending ? "Generating plan…" : "Generate maintenance plan"}
+          </Button>
+        }
+      />
 
       {notice && (
         <div className="flex items-center gap-2 rounded-xl border border-sky-200 bg-[#e7f0fb] px-4 py-2.5 text-sm text-[#0b1f3a]">
@@ -154,8 +156,14 @@ export function InsightsPage() {
           {suggestions.map((s) => {
             const p = PRIORITY_META[s.priority] ?? PRIORITY_META.medium;
             const basis = BASIS_META[s.evidence_basis || "general_guidance"] ?? BASIS_META.general_guidance;
+            const borderAccent =
+              s.priority === "high"
+                ? "border-l-4 border-l-amber-500"
+                : s.priority === "medium"
+                ? "border-l-4 border-l-[#1d4478]"
+                : "border-l-4 border-l-slate-300";
             return (
-              <Card key={s.id} className="flex flex-col justify-between">
+              <Card key={s.id} className={`card-shadow-hover flex flex-col justify-between ${borderAccent}`}>
                 <CardContent className="space-y-3 pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">

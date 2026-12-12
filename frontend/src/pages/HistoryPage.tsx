@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { ServiceDialog } from "@/components/ServiceDialog";
 import {
   AlertDialog,
@@ -79,19 +80,20 @@ export function HistoryPage() {
     <div className="space-y-6">
       {hasDemo && <DemoBanner />}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Home Service Vault</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Every completed repair, cleaning, and maintenance visit in one searchable vault.
-          </p>
-        </div>
-        <Button asChild>
-          <Link to="/app/services/new">
-            <Plus className="h-4 w-4" /> Add service
-          </Link>
-        </Button>
-      </div>
+      <PageHero
+        eyebrow="Home Service Vault"
+        title="Your Service History"
+        description="Every completed repair, cleaning, and maintenance visit in one searchable vault."
+        icon={<History className="h-6 w-6" />}
+        image="/images/feature-vault.jpg"
+        actions={
+          <Button asChild>
+            <Link to="/app/services/new">
+              <Plus className="h-4 w-4" /> Add service
+            </Link>
+          </Button>
+        }
+      />
 
       {/* Filters */}
       <Card>

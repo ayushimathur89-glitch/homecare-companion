@@ -18,6 +18,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHero } from "@/components/PageHero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -182,13 +183,12 @@ export function PreparePage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Service Brief Generator</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Describe a new household requirement to generate a provider-neutral brief. Edit, copy, or save it to your
-          account. HomeCare Companion never books or messages providers automatically.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="Next-Visit Readiness"
+        title="Service Brief Generator"
+        description="Describe a new household requirement to generate a provider-neutral brief. Edit, copy, or save it to your account."
+        icon={<ClipboardCheck className="h-6 w-6" />}
+      />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-5">

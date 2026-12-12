@@ -4,12 +4,15 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
   ArrowRight,
+  BarChart3,
   Bell,
   Check,
   ClipboardCheck,
   Clock,
+  Cpu,
   FlaskConical,
   History,
+  LayoutDashboard,
   Plus,
   Sparkles,
 } from "lucide-react";
@@ -17,6 +20,7 @@ import { toast } from "sonner";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { NudgeBanner } from "@/components/NudgeBanner";
+import { PageHero } from "@/components/PageHero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useCategoryLabel, useMeta } from "@/hooks/useMeta";
 import { api } from "@/lib/api";
 import { maybeNotifyDueReminders } from "@/lib/notifications";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, relativeDueLabel } from "@/lib/utils";
 
 export function DashboardPage() {
   const qc = useQueryClient();
@@ -74,14 +78,13 @@ export function DashboardPage() {
   if (isLoading || !data) {
     return (
       <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-28 w-full" />
+        <Skeleton className="h-28 w-full rounded-3xl" />
         <div className="grid gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <Skeleton key={i} className="h-28" />
+            <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
         </div>
-        <Skeleton className="h-64" />
+        <Skeleton className="h-64 rounded-2xl" />
       </div>
     );
   }
@@ -95,45 +98,52 @@ export function DashboardPage() {
     return d.toISOString().slice(0, 10);
   })();
   const dueSoonCount = data.upcoming.filter((r) => r.due_date <= soonDate).length;
+  const maxCatCount = Math.max(1, ...data.category_breakdown.map((b) => b.count));
 
   return (
     <div className="space-y-6">
       {data.has_demo_data && <DemoBanner />}
       <NudgeBanner overdueCount={data.overdue.length} dueSoonCount={dueSoonCount} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#0b1f3a] sm:text-3xl">{greeting}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Track completed services, stay ahead of maintenance, and prepare for your next visit.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" asChild>
-            <Link to="/app/planner">
-              <Sparkles className="h-4 w-4" /> AI maintenance plan
-            </Link>
-          </Button>
-          <Button asChild>
-            <Link to="/app/services/new">
-              <Plus className="h-4 w-4" /> Add service
-            </Link>
-          </Button>
-        </div>
-      </div>
+      <PageHero
+        eyebrow="Home Overview"
+        title={greeting}
+        description="Track completed visits, stay ahead of upkeep, and prepare for your next household service."
+        icon={<LayoutDashboard className="h-6 w-6" />}
+        image="/images/hero-home.jpg"
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="bg-white" asChild>
+              <Link to="/app/planner">
+                <Sparkles className="h-4 w-4 text-[#1d4478]" /> AI maintenance plan
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/app/services/new">
+                <Plus className="h-4 w-4" /> Add service
+              </Link>
+            </Button>
+          </div>
+        }
+      />
 
       {/* Prominent Prepare my next service CTA */}
-      <Card className="border-0 bg-gradient-to-r from-[#0b1f3a] via-[#133159] to-[#1d4478] text-white shadow-lg">
+      <Card className="overflow-hidden border-0 bg-gradient-to-r from-[#0b1f3a] via-[#133159] to-[#1d4478] text-white shadow-lg">
         <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9cc3ff]">
-              <ClipboardCheck className="h-3.5 w-3.5" /> Next-visit readiness
+          <div className="flex items-start gap-4">
+            <div className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 text-[#9cc3ff] sm:flex">
+              <ClipboardCheck className="h-6 w-6" />
             </div>
-            <h2 className="font-display text-xl font-bold text-white">Need a household service soon?</h2>
-            <p className="max-w-xl text-sm text-slate-200">
-              Generate a personalised service brief with questions to ask, details to confirm, and relevant history before
-              you contact any provider.
-            </p>
+            <div className="space-y-1">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9cc3ff]">
+                Next-visit readiness
+              </div>
+              <h2 className="font-display text-xl font-bold text-white">Need a household service soon?</h2>
+              <p className="max-w-xl text-sm text-slate-200">
+                Generate a personalised service brief with questions to ask, details to confirm, and relevant history
+                before you contact any provider.
+              </p>
+            </div>
           </div>
           <Button size="lg" className="shrink-0 bg-[#9cc3ff] text-[#061326] hover:bg-[#cfe2f7] font-semibold" asChild>
             <Link to="/app/brief">
@@ -175,36 +185,60 @@ export function DashboardPage() {
 
       {/* Stat cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Card>
-          <CardContent className="pt-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Total service records</div>
-            <div className="mt-2 font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.services}</div>
-            <Link to="/app/vault" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline">
-              Open Service Vault <ArrowRight className="h-3 w-3" />
-            </Link>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardContent className="pt-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Upcoming reminders</div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.pending_reminders}</span>
-              {data.overdue.length > 0 && <Badge variant="amber">{data.overdue.length} overdue</Badge>}
+        <Card className="card-shadow-hover border-t-4 border-t-[#1d4478]">
+          <CardContent className="flex items-start justify-between pt-5">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Total service records</div>
+              <div className="mt-2 font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.services}</div>
+              <Link
+                to="/app/vault"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline"
+              >
+                Open Service Vault <ArrowRight className="h-3 w-3" />
+              </Link>
             </div>
-            <Link to="/app/reminders" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline">
-              View reminders &amp; calendar <ArrowRight className="h-3 w-3" />
-            </Link>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#e7f0fb] text-[#1d4478]">
+              <History className="h-5 w-5" />
+            </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="pt-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Home items tracked</div>
-            <div className="mt-2 font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.assets}</div>
-            <Link to="/app/home" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline">
-              Manage Home Profile <ArrowRight className="h-3 w-3" />
-            </Link>
+        <Card className="card-shadow-hover border-t-4 border-t-amber-500">
+          <CardContent className="flex items-start justify-between pt-5">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Upcoming reminders</div>
+              <div className="mt-2 flex items-baseline gap-2">
+                <span className="font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.pending_reminders}</span>
+                {data.overdue.length > 0 && <Badge variant="amber">{data.overdue.length} overdue</Badge>}
+              </div>
+              <Link
+                to="/app/reminders"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline"
+              >
+                View reminders &amp; calendar <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-50 text-amber-700">
+              <Bell className="h-5 w-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="card-shadow-hover border-t-4 border-t-emerald-600">
+          <CardContent className="flex items-start justify-between pt-5">
+            <div>
+              <div className="text-xs font-medium uppercase tracking-wider text-slate-500">Home items tracked</div>
+              <div className="mt-2 font-display text-3xl font-bold text-[#0b1f3a]">{data.counts.assets}</div>
+              <Link
+                to="/app/home"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1d4478] hover:underline"
+              >
+                Manage Home Profile <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <Cpu className="h-5 w-5" />
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -236,6 +270,7 @@ export function DashboardPage() {
               <div className="divide-y divide-slate-100">
                 {[...data.overdue, ...data.upcoming].slice(0, 6).map((r) => {
                   const isOverdue = data.overdue.some((o) => o.id === r.id);
+                  const rel = relativeDueLabel(r.due_date);
                   return (
                     <div key={r.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-start gap-3">
@@ -244,10 +279,12 @@ export function DashboardPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium text-slate-900">{r.title}</span>
                             {r.is_demo && <Badge variant="demo">Demo</Badge>}
-                            {isOverdue && (
+                            {isOverdue ? (
                               <Badge variant="amber">
-                                <AlertTriangle className="h-3 w-3" /> Overdue
+                                <AlertTriangle className="h-3 w-3" /> {rel.text}
                               </Badge>
+                            ) : (
+                              <Badge variant={rel.tone === "blue" ? "blue" : "neutral"}>{rel.text}</Badge>
                             )}
                           </div>
                           <div className="mt-0.5 text-xs text-slate-500">
@@ -281,44 +318,77 @@ export function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Suggestions preview */}
-        <Card className="lg:col-span-5">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#1d4478]" /> Maintenance Planner
-              </CardTitle>
-              <CardDescription>Personalised suggestions</CardDescription>
-            </div>
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/app/planner">Open</Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            {data.suggestions.length === 0 ? (
-              <div className="py-6 text-center">
-                <p className="text-sm text-slate-500">No active suggestions right now.</p>
-                <Button size="sm" variant="secondary" className="mt-3" asChild>
-                  <Link to="/app/planner">Generate maintenance plan</Link>
-                </Button>
-              </div>
-            ) : (
-              <div className="space-y-3">
-                {data.suggestions.map((s) => (
-                  <div key={s.id} className="rounded-xl border border-slate-100 bg-[#f4f8fd]/70 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-[#0b1f3a]">{s.title}</span>
-                      <Badge variant={s.source === "ai" ? "blue" : "neutral"}>
-                        {s.source === "ai" ? "AI" : "Rule-based"}
-                      </Badge>
+        {/* Visual Category & Spend Breakdown + Suggestions */}
+        <div className="space-y-6 lg:col-span-5">
+          {data.category_breakdown.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <BarChart3 className="h-4 w-4 text-[#1d4478]" /> Last 12 months activity
+                </CardTitle>
+                <CardDescription>
+                  Total recorded spend: <strong className="text-[#0b1f3a]">{formatCurrency(data.spend_last_12_months)}</strong>
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {data.category_breakdown.slice(0, 4).map((b) => (
+                  <div key={b.category} className="space-y-1">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-medium text-slate-700">{b.label}</span>
+                      <span className="text-slate-500">
+                        {b.count} visit{b.count > 1 ? "s" : ""} · {formatCurrency(b.spend)}
+                      </span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-600">{s.rationale}</p>
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-gradient-to-r from-[#0b1f3a] to-[#1d4478]"
+                        style={{ width: `${Math.round((b.count / maxCatCount) * 100)}%` }}
+                      />
+                    </div>
                   </div>
                 ))}
+              </CardContent>
+            </Card>
+          )}
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Sparkles className="h-4 w-4 text-[#1d4478]" /> Maintenance Planner
+                </CardTitle>
+                <CardDescription>Personalised suggestions</CardDescription>
               </div>
-            )}
-          </CardContent>
-        </Card>
+              <Button variant="ghost" size="sm" asChild>
+                <Link to="/app/planner">Open</Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {data.suggestions.length === 0 ? (
+                <div className="py-4 text-center">
+                  <p className="text-sm text-slate-500">No active suggestions right now.</p>
+                  <Button size="sm" variant="secondary" className="mt-3" asChild>
+                    <Link to="/app/planner">Generate maintenance plan</Link>
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {data.suggestions.map((s) => (
+                    <div key={s.id} className="rounded-xl border border-[#cfe2f7]/80 bg-[#f4f8fd] p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-[#0b1f3a]">{s.title}</span>
+                        <Badge variant={s.source === "ai" ? "blue" : "neutral"}>
+                          {s.source === "ai" ? "AI" : "Rules"}
+                        </Badge>
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">{s.rationale}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
       {/* Recently completed services */}

@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FlaskConical, LogOut, Mail, Send, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { BrowserNotificationControls } from "@/components/BrowserNotificationCard";
+import { PageHero } from "@/components/PageHero";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -123,10 +124,12 @@ export function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Settings &amp; Privacy</h1>
-        <p className="mt-1 text-sm text-slate-500">Manage your account, privacy controls, and individual records.</p>
-      </div>
+      <PageHero
+        eyebrow="Account & Controls"
+        title="Settings & Privacy"
+        description="Manage your account, notification nudges, privacy controls, and individual records."
+        icon={<ShieldCheck className="h-6 w-6" />}
+      />
 
       {/* Account Details */}
       <Card>

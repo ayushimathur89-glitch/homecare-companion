@@ -4,8 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Cpu, Home as HomeIcon, Pencil, Plus, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -81,12 +83,13 @@ export function HomePage() {
     <div className="space-y-8">
       {hasDemo && <DemoBanner />}
 
-      <div>
-        <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Home Profile</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Manage your home configuration, household preferences, appliances, and personal details.
-        </p>
-      </div>
+      <PageHero
+        eyebrow="Household Setup"
+        title="Home Profile & Appliances"
+        description="Manage your home configuration, household preferences, appliances, and personal details."
+        icon={<HomeIcon className="h-6 w-6" />}
+        image="/images/hero-home.jpg"
+      />
 
       {/* Personal Information */}
       <Card>
@@ -217,18 +220,21 @@ export function HomePage() {
         ) : (
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {assets.map((a) => (
-              <Card key={a.id}>
+              <Card key={a.id} className="card-shadow-hover">
                 <CardContent className="space-y-2 pt-5">
                   <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{a.name}</h3>
-                        {a.is_demo && <Badge variant="demo">Demo</Badge>}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        {labelFor(a.category)}
-                        {a.brand ? ` · ${a.brand}` : ""}
-                        {a.model ? ` ${a.model}` : ""}
+                    <div className="flex items-start gap-3">
+                      <CategoryIcon category={a.category} size="sm" />
+                      <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{a.name}</h3>
+                          {a.is_demo && <Badge variant="demo">Demo</Badge>}
+                        </div>
+                        <div className="text-xs text-slate-500">
+                          {labelFor(a.category)}
+                          {a.brand ? ` · ${a.brand}` : ""}
+                          {a.model ? ` ${a.model}` : ""}
+                        </div>
                       </div>
                     </div>
                     <div className="flex gap-1">

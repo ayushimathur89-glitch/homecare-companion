@@ -29,6 +29,7 @@ import { BrowserNotificationControls } from "@/components/BrowserNotificationCar
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
+import { PageHero } from "@/components/PageHero";
 import { ReminderDialog } from "@/components/ReminderDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,7 +40,7 @@ import { useCategoryLabel } from "@/hooks/useMeta";
 import { api } from "@/lib/api";
 import { RECURRENCE_LABELS } from "@/lib/constants";
 import type { Reminder } from "@/lib/schemas";
-import { formatDate } from "@/lib/utils";
+import { formatDate, relativeDueLabel } from "@/lib/utils";
 
 export function RemindersPage() {
   const qc = useQueryClient();
@@ -147,44 +148,44 @@ export function RemindersPage() {
       {hasDemo && <DemoBanner />}
       <BrowserNotificationControls compact />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-[#0b1f3a]">Reminders</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Stay ahead of routine home maintenance in list or calendar view.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
-            <button
-              type="button"
-              onClick={() => setView("list")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                view === "list" ? "bg-[#0b1f3a] text-white" : "text-slate-600 hover:text-slate-900"
-              }`}
+      <PageHero
+        eyebrow="Maintenance Schedule"
+        title="Reminders & Calendar"
+        description="Stay ahead of routine home maintenance in list or interactive calendar view."
+        icon={<Bell className="h-6 w-6" />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+              <button
+                type="button"
+                onClick={() => setView("list")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                  view === "list" ? "bg-[#0b1f3a] text-white" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" /> List
+              </button>
+              <button
+                type="button"
+                onClick={() => setView("calendar")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
+                  view === "calendar" ? "bg-[#0b1f3a] text-white" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <CalendarDays className="h-3.5 w-3.5" /> Calendar
+              </button>
+            </div>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setDialogOpen(true);
+              }}
             >
-              <List className="h-3.5 w-3.5" /> List
-            </button>
-            <button
-              type="button"
-              onClick={() => setView("calendar")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer ${
-                view === "calendar" ? "bg-[#0b1f3a] text-white" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <CalendarDays className="h-3.5 w-3.5" /> Calendar
-            </button>
+              <Plus className="h-4 w-4" /> New reminder
+            </Button>
           </div>
-          <Button
-            onClick={() => {
-              setEditing(null);
-              setDialogOpen(true);
-            }}
-          >
-            <Plus className="h-4 w-4" /> New reminder
-          </Button>
-        </div>
-      </div>
+        }
+      />
 
       {view === "calendar" ? (
         <div className="grid gap-6 lg:grid-cols-12">
@@ -307,8 +308,10 @@ export function RemindersPage() {
               />
             ) : (
               <div className="space-y-3">
-                {filtered.map((r) => (
-                  <Card key={r.id}>
+                {filtered.map((r) => {
+                  const rel = relativeDueLabel(r.due_date);
+                  return (
+                  <Card key={r.id} className="card-shadow-hover">
                     <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
                       <div className="flex items-start gap-3">
                         <CategoryIcon category={r.category} />
@@ -317,7 +320,11 @@ export function RemindersPage() {
                             <span className="font-display text-base font-semibold text-[#0b1f3a]">{r.title}</span>
                             {r.is_demo && <Badge variant="demo">Demo</Badge>}
                             <Badge variant="blue">{labelFor(r.category)}</Badge>
-                            {tab === "overdue" && <Badge variant="amber">Overdue</Badge>}
+                            {r.status !== "completed" && (
+                              <Badge variant={rel.tone === "amber" ? "amber" : rel.tone === "blue" ? "blue" : "neutral"}>
+                                {rel.text}
+                              </Badge>
+                            )}
                           </div>
                           <div className="text-xs text-slate-500">
                             Due {formatDate(r.due_date)} · {RECURRENCE_LABELS[r.recurrence] ?? r.recurrence}
@@ -373,7 +380,8 @@ export function RemindersPage() {
                       </div>
                     </CardContent>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             )}
           </TabsContent>
