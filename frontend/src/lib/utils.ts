@@ -1,0 +1,31 @@
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+import { format, parseISO } from "date-fns";
+
+export function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export function formatDate(value?: string | null): string {
+  if (!value) return "—";
+  try {
+    return format(parseISO(value), "dd MMM yyyy");
+  } catch {
+    return value;
+  }
+}
+
+export function formatCurrency(value?: number | string | null, currency = "INR"): string {
+  if (value === null || value === undefined || value === "") return "—";
+  const num = typeof value === "string" ? Number(value) : value;
+  if (Number.isNaN(num)) return "—";
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 0,
+    }).format(num);
+  } catch {
+    return `${currency} ${num}`;
+  }
+}
