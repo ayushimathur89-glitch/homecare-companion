@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { NudgeBanner } from "@/components/NudgeBanner";
 import { Badge } from "@/components/ui/badge";
@@ -237,18 +238,21 @@ export function DashboardPage() {
                   const isOverdue = data.overdue.some((o) => o.id === r.id);
                   return (
                     <div key={r.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-medium text-slate-900">{r.title}</span>
-                          {r.is_demo && <Badge variant="demo">Demo</Badge>}
-                          {isOverdue && (
-                            <Badge variant="amber">
-                              <AlertTriangle className="h-3 w-3" /> Overdue
-                            </Badge>
-                          )}
-                        </div>
-                        <div className="mt-0.5 text-xs text-slate-500">
-                          {labelFor(r.category)} · Due {formatDate(r.due_date)}
+                      <div className="flex items-start gap-3">
+                        <CategoryIcon category={r.category} size="sm" />
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium text-slate-900">{r.title}</span>
+                            {r.is_demo && <Badge variant="demo">Demo</Badge>}
+                            {isOverdue && (
+                              <Badge variant="amber">
+                                <AlertTriangle className="h-3 w-3" /> Overdue
+                              </Badge>
+                            )}
+                          </div>
+                          <div className="mt-0.5 text-xs text-slate-500">
+                            {labelFor(r.category)} · Due {formatDate(r.due_date)}
+                          </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -337,14 +341,17 @@ export function DashboardPage() {
             <div className="divide-y divide-slate-100">
               {data.recent_services.map((s) => (
                 <div key={s.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-slate-900">{s.title}</span>
-                      {s.is_demo && <Badge variant="demo">Demo</Badge>}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {labelFor(s.category)} · {meta?.provider_types[s.provider_type] ?? s.provider_type}
-                      {s.provider_name ? ` (${s.provider_name})` : ""}
+                  <div className="flex items-start gap-3">
+                    <CategoryIcon category={s.category} size="sm" />
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium text-slate-900">{s.title}</span>
+                        {s.is_demo && <Badge variant="demo">Demo</Badge>}
+                      </div>
+                      <div className="text-xs text-slate-500">
+                        {labelFor(s.category)} · {meta?.provider_types[s.provider_type] ?? s.provider_type}
+                        {s.provider_name ? ` (${s.provider_name})` : ""}
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 text-sm">

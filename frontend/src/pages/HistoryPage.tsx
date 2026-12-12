@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Calendar, Eye, History, Pencil, Plus, Search, ShieldCheck, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
 import { ServiceDialog } from "@/components/ServiceDialog";
@@ -178,17 +179,20 @@ export function HistoryPage() {
             >
               <CardContent className="space-y-3 pt-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="blue">{labelFor(s.category)}</Badge>
-                      {s.is_demo && <Badge variant="demo">Demo</Badge>}
-                      {s.warranty_until && (
-                        <Badge variant="green">
-                          <ShieldCheck className="h-3 w-3" /> Warranty {formatDate(s.warranty_until)}
-                        </Badge>
-                      )}
+                  <div className="flex items-start gap-3">
+                    <CategoryIcon category={s.category} />
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Badge variant="blue">{labelFor(s.category)}</Badge>
+                        {s.is_demo && <Badge variant="demo">Demo</Badge>}
+                        {s.warranty_until && (
+                          <Badge variant="green">
+                            <ShieldCheck className="h-3 w-3" /> Warranty {formatDate(s.warranty_until)}
+                          </Badge>
+                        )}
+                      </div>
+                      <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{s.title}</h3>
                     </div>
-                    <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{s.title}</h3>
                   </div>
                   <div className="font-display text-base font-bold text-[#0b1f3a]">
                     {formatCurrency(s.cost, s.currency)}

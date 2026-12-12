@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { BrowserNotificationControls } from "@/components/BrowserNotificationCard";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
 import { ReminderDialog } from "@/components/ReminderDialog";
@@ -309,17 +310,20 @@ export function RemindersPage() {
                 {filtered.map((r) => (
                   <Card key={r.id}>
                     <CardContent className="flex flex-col gap-3 pt-5 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-base font-semibold text-[#0b1f3a]">{r.title}</span>
-                          {r.is_demo && <Badge variant="demo">Demo</Badge>}
-                          <Badge variant="blue">{labelFor(r.category)}</Badge>
-                          {tab === "overdue" && <Badge variant="amber">Overdue</Badge>}
+                      <div className="flex items-start gap-3">
+                        <CategoryIcon category={r.category} />
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display text-base font-semibold text-[#0b1f3a]">{r.title}</span>
+                            {r.is_demo && <Badge variant="demo">Demo</Badge>}
+                            <Badge variant="blue">{labelFor(r.category)}</Badge>
+                            {tab === "overdue" && <Badge variant="amber">Overdue</Badge>}
+                          </div>
+                          <div className="text-xs text-slate-500">
+                            Due {formatDate(r.due_date)} · {RECURRENCE_LABELS[r.recurrence] ?? r.recurrence}
+                          </div>
+                          {r.notes && <p className="text-sm text-slate-600">{r.notes}</p>}
                         </div>
-                        <div className="text-xs text-slate-500">
-                          Due {formatDate(r.due_date)} · {RECURRENCE_LABELS[r.recurrence] ?? r.recurrence}
-                        </div>
-                        {r.notes && <p className="text-sm text-slate-600">{r.notes}</p>}
                       </div>
 
                       <div className="flex flex-wrap items-center gap-1.5">

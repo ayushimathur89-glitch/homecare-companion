@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BellPlus, Info, Pencil, RefreshCw, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { EmptyState } from "@/components/EmptyState";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -167,8 +168,13 @@ export function InsightsPage() {
                     </div>
                   </div>
 
-                  <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{s.title}</h3>
-                  <p className="text-sm leading-relaxed text-slate-600">{s.rationale}</p>
+                  <div className="flex items-start gap-3">
+                    <CategoryIcon category={s.category} />
+                    <div>
+                      <h3 className="font-display text-base font-semibold text-[#0b1f3a]">{s.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.rationale}</p>
+                    </div>
+                  </div>
                   {s.supporting_information && (
                     <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
                       <span className="font-semibold text-slate-700">Supporting info: </span>
