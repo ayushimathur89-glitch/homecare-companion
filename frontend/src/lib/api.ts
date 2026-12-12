@@ -76,8 +76,9 @@ export const api = {
   dashboard: () => request("/dashboard", { method: "GET" }, dashboardOutSchema).then((r) => r.data),
 
   me: () => request("/me", { method: "GET" }, profileOutSchema).then((r) => r.data),
-  updateMe: (body: { display_name?: string | null; city?: string | null; onboarded?: boolean }) =>
+  updateMe: (body: { display_name?: string | null; city?: string | null; onboarded?: boolean; email_nudges_enabled?: boolean }) =>
     request("/me", { method: "PATCH", body: JSON.stringify(body) }, profileOutSchema).then((r) => r.data),
+  sendTestEmail: () => request<{ status: string }>("/me/test-email", { method: "POST" }).then((r) => r.data),
   exportData: () => request<Record<string, unknown>>("/me/export", { method: "GET" }).then((r) => r.data),
   deleteAllData: () => request<void>("/me/data", { method: "DELETE" }).then((r) => r.data),
 

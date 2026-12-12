@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -14,12 +15,14 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DemoBanner } from "@/components/DemoBanner";
+import { NudgeBanner } from "@/components/NudgeBanner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useCategoryLabel, useMeta } from "@/hooks/useMeta";
 import { api } from "@/lib/api";
+import { maybeNotifyDueReminders } from "@/lib/notifications";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export function DashboardPage() {
@@ -27,6 +30,14 @@ export function DashboardPage() {
   const labelFor = useCategoryLabel();
   const { data: meta } = useMeta();
   const { data, isLoading } = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
+
+  useEffect(() => {
+    if (!data) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const dueToday = data.upcoming.filter((r) => r.due_date === today);
+    const first = data.overdue[0] ?? dueToday[0];
+    maybeNotifyDueReminders(data.overdue.length, dueToday.length, first?.title);
+  }, [data]);
 
   const loadDemoMut = useMutation({
     mutationFn: api.loadDemo,
@@ -77,9 +88,17 @@ export function DashboardPage() {
   const isBrandNew = data.counts.services === 0 && data.counts.homes === 0 && data.counts.pending_reminders === 0;
   const greeting = data.profile.display_name ? `Welcome back, ${data.profile.display_name}` : "Welcome to your home";
 
+  const soonDate = (() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 14);
+    return d.toISOString().slice(0, 10);
+  })();
+  const dueSoonCount = data.upcoming.filter((r) => r.due_date <= soonDate).length;
+
   return (
     <div className="space-y-6">
       {data.has_demo_data && <DemoBanner />}
+      <NudgeBanner overdueCount={data.overdue.length} dueSoonCount={dueSoonCount} />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

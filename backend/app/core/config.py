@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-4o-mini"
     ai_daily_request_limit: int = 40
 
+    resend_api_key: Optional[str] = None
+    email_from: str = "HomeCare Companion <onboarding@resend.dev>"
+
     @field_validator("database_url")
     @classmethod
     def normalise_db_url(cls, v: str) -> str:
@@ -36,7 +39,7 @@ class Settings(BaseSettings):
     def strip_slash(cls, v: Optional[str]) -> Optional[str]:
         return v.rstrip("/") if v else v
 
-    @field_validator("supabase_jwt_secret", "openai_api_key", "frontend_url", mode="before")
+    @field_validator("supabase_jwt_secret", "openai_api_key", "frontend_url", "resend_api_key", mode="before")
     @classmethod
     def blank_to_none(cls, v):
         return v or None
@@ -61,6 +64,10 @@ class Settings(BaseSettings):
     @property
     def ai_enabled(self) -> bool:
         return bool(self.openai_api_key)
+
+    @property
+    def email_enabled(self) -> bool:
+        return bool(self.resend_api_key)
 
     @property
     def is_production(self) -> bool:

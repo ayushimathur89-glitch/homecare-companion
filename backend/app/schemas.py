@@ -43,6 +43,7 @@ class ProfileOut(ORM):
     configuration: Optional[str] = None
     preferences: Optional[str] = None
     onboarded: bool
+    email_nudges_enabled: bool = False
     created_at: datetime
 
 
@@ -54,6 +55,7 @@ class ProfileUpdate(BaseModel):
     configuration: Optional[str] = Field(None, max_length=120)
     preferences: Optional[str] = Field(None, max_length=2000)
     onboarded: Optional[bool] = None
+    email_nudges_enabled: Optional[bool] = None
 
     @field_validator("home_type")
     @classmethod
@@ -464,6 +466,7 @@ class MetaOut(BaseModel):
     version: str
     ai_enabled: bool
     ai_model: Optional[str]
+    email_enabled: bool = False
     categories: List[Dict[str, Any]]
     provider_types: Dict[str, str]
     recurrences: Dict[str, int]

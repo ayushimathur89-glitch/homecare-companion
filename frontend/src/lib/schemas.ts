@@ -75,6 +75,7 @@ export const profileOutSchema = z.object({
   display_name: z.string().nullable(),
   city: z.string().nullable(),
   onboarded: z.boolean(),
+  email_nudges_enabled: z.boolean().optional(),
   created_at: z.string(),
 });
 
@@ -157,7 +158,7 @@ export const suggestionOutSchema = z.object({
   status: z.string(),
   source: z.string(),
   model: z.string().nullable(),
-  reminder_id: z.string().uuid().nullable(),
+  reminder_id: z.string().uuid().nullable().optional(),
   created_at: z.string(),
 });
 
@@ -200,6 +201,7 @@ export const metaOutSchema = z.object({
   version: z.string(),
   ai_enabled: z.boolean(),
   ai_model: z.string().nullable(),
+  email_enabled: z.boolean().optional(),
   categories: z.array(
     z.object({
       key: z.string(),

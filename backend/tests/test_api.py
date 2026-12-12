@@ -361,3 +361,28 @@ def test_export_and_delete(alice):
     assert len(export["services"]) == 6 and export["profile"]["email"] == "alice@example.com"
     assert alice.delete("/api/me/data").status_code == 204
     assert alice.get("/api/me/export").json()["services"] == []
+
+
+def test_email_nudges_and_test_email(alice, monkeypatch):
+    # Toggle opt-in preference
+    prof = alice.patch("/api/me", json={"email_nudges_enabled": True}).json()
+    assert prof["email_nudges_enabled"] is True
+
+    # Without RESEND_API_KEY, test-email returns 503
+    assert alice.post("/api/me/test-email").status_code == 503
+
+    # With RESEND_API_KEY and mocked httpx.post, test-email succeeds
+    import httpx
+    from types import SimpleNamespace
+
+    sent = []
+
+    def fake_post(url, **kwargs):
+        sent.append((url, kwargs["json"]))
+        return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(get_settings(), "resend_api_key", "re_test_123")
+    monkeypatch.setattr(httpx, "post", fake_post)
+    res = alice.post("/api/me/test-email")
+    assert res.status_code == 200 and res.json()["status"] == "sent"
+    assert sent and sent[0][1]["to"] == ["alice@example.com"]

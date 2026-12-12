@@ -25,6 +25,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BrowserNotificationControls } from "@/components/BrowserNotificationCard";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
 import { ReminderDialog } from "@/components/ReminderDialog";
@@ -143,6 +144,7 @@ export function RemindersPage() {
   return (
     <div className="space-y-6">
       {hasDemo && <DemoBanner />}
+      <BrowserNotificationControls compact />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

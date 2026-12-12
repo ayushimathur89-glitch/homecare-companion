@@ -36,6 +36,7 @@ from app.schemas import (
 from app.services import demo
 from app.services.catalog import CATEGORIES, HOME_TYPES, PROVIDER_TYPES, RECURRENCE_MONTHS, label_for
 from app.services.dates import add_months
+from app.services.notifications import EmailUnavailable, send_test_email
 
 router = APIRouter()
 
@@ -56,6 +57,7 @@ def meta():
         "version": __version__,
         "ai_enabled": s.ai_enabled,
         "ai_model": s.openai_model if s.ai_enabled else None,
+        "email_enabled": s.email_enabled,
         "categories": [
             {k: c[k] for k in ("key", "label", "group", "interval_months", "interval_note")} for c in CATEGORIES
         ],
@@ -81,6 +83,15 @@ def update_me(body: ProfileUpdate, db: Session = Depends(get_db), user: Profile 
         setattr(user, k, v)
     db.commit()
     return user
+
+
+@router.post("/me/test-email", tags=["account"])
+def test_email(user: Profile = Depends(get_current_user)):
+    try:
+        send_test_email(user)
+    except EmailUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return {"status": "sent"}
 
 
 @router.get("/me/export", tags=["account"])

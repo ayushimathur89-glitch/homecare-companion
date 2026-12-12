@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, FlaskConical, LogOut, ShieldCheck, Trash2, UserCheck } from "lucide-react";
+import { Download, FlaskConical, LogOut, Mail, Send, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
+import { BrowserNotificationControls } from "@/components/BrowserNotificationCard";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,10 +14,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/useAuth";
+import { useMeta } from "@/hooks/useMeta";
 import { api } from "@/lib/api";
 import { formatDate } from "@/lib/utils";
 
@@ -25,7 +28,23 @@ export function SettingsPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
+  const { data: meta } = useMeta();
   const { data: profile } = useQuery({ queryKey: ["me"], queryFn: api.me });
+
+  const toggleEmailMut = useMutation({
+    mutationFn: (enabled: boolean) => api.updateMe({ email_nudges_enabled: enabled }),
+    onSuccess: (p) => {
+      qc.invalidateQueries({ queryKey: ["me"] });
+      toast.success(p.email_nudges_enabled ? "Daily email nudges enabled." : "Daily email nudges turned off.");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const testEmailMut = useMutation({
+    mutationFn: api.sendTestEmail,
+    onSuccess: () => toast.success(`Test email sent to ${profile?.email ?? "your email"}.`),
+    onError: (e: Error) => toast.error(e.message),
+  });
   const { data: dash } = useQuery({ queryKey: ["dashboard"], queryFn: api.dashboard });
   const { data: services = [] } = useQuery({ queryKey: ["services"], queryFn: () => api.listServices() });
   const { data: reminders = [] } = useQuery({ queryKey: ["reminders"], queryFn: () => api.listReminders() });
@@ -144,6 +163,51 @@ export function SettingsPage() {
           <p>• Every record you create is strictly scoped to your authenticated account.</p>
           <p>• HomeCare Companion never books services, messages technicians, or accesses external Urban Company accounts.</p>
           <p>• AI features only process the specific context you submit and never trigger actions automatically.</p>
+        </CardContent>
+      </Card>
+
+      {/* Browser Nudges */}
+      <BrowserNotificationControls />
+
+      {/* Email Nudges */}
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <Mail className="h-4 w-4 text-[#1d4478]" /> Email reminder nudges
+            </CardTitle>
+            <Badge variant={profile?.email_nudges_enabled ? "green" : "neutral"}>
+              {profile?.email_nudges_enabled ? "Enabled" : "Off"}
+            </Badge>
+          </div>
+          <CardDescription>
+            Receive at most one calm daily email digest when reminders are overdue or due today.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant={profile?.email_nudges_enabled ? "outline" : "default"}
+            onClick={() => toggleEmailMut.mutate(!profile?.email_nudges_enabled)}
+            disabled={toggleEmailMut.isPending}
+          >
+            {profile?.email_nudges_enabled ? "Turn off email nudges" : "Enable email nudges"}
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => testEmailMut.mutate()}
+            disabled={testEmailMut.isPending || !meta?.email_enabled}
+            title={!meta?.email_enabled ? "Set RESEND_API_KEY in backend/.env to enable email sending" : undefined}
+          >
+            <Send className="h-3.5 w-3.5" />
+            {testEmailMut.isPending ? "Sending…" : "Send test email"}
+          </Button>
+          {!meta?.email_enabled && (
+            <span className="text-xs text-slate-500">
+              Requires <code className="rounded bg-slate-100 px-1">RESEND_API_KEY</code> in <code className="rounded bg-slate-100 px-1">backend/.env</code>.
+            </span>
+          )}
         </CardContent>
       </Card>
 

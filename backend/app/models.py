@@ -67,6 +67,7 @@ class Profile(TimestampMixin, Base):
     configuration: Mapped[Optional[str]] = mapped_column(String(120))
     preferences: Mapped[Optional[str]] = mapped_column(Text)
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    email_nudges_enabled: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     @property
     def display_name(self) -> Optional[str]:
