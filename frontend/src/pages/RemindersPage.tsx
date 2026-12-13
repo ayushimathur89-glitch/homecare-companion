@@ -31,6 +31,7 @@ import { DemoBanner } from "@/components/DemoBanner";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHero } from "@/components/PageHero";
 import { ReminderDialog } from "@/components/ReminderDialog";
+import { UrbanCompanyButton } from "@/components/UrbanCompanyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -264,13 +265,14 @@ export function RemindersPage() {
                     <div key={r.id} className="rounded-xl border border-slate-100 bg-[#f4f8fd]/70 p-3 space-y-2">
                       <div className="font-medium text-sm text-[#0b1f3a]">{r.title}</div>
                       <div className="text-xs text-slate-500">{labelFor(r.category)}</div>
-                      <div className="flex gap-1.5">
+                      <div className="flex flex-wrap gap-1.5">
                         <Button size="sm" variant="success" onClick={() => completeMut.mutate(r.id)}>
                           <Check className="h-3.5 w-3.5" /> Done
                         </Button>
                         <Button size="sm" variant="outline" onClick={() => snoozeMut.mutate({ id: r.id, days: 7 })}>
                           +7d
                         </Button>
+                        <UrbanCompanyButton label="Explore on Urban Company" />
                       </div>
                     </div>
                   ))}
@@ -336,6 +338,7 @@ export function RemindersPage() {
                       <div className="flex flex-wrap items-center gap-1.5">
                         {r.status === "upcoming" || r.status === "postponed" ? (
                           <>
+                            <UrbanCompanyButton />
                             <Button size="sm" variant="success" onClick={() => completeMut.mutate(r.id)}>
                               <Check className="h-3.5 w-3.5" /> Done
                             </Button>

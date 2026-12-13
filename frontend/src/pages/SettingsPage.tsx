@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, FlaskConical, LogOut, Mail, Send, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -149,9 +149,14 @@ export function SettingsPage() {
               <span className="font-medium text-slate-900">{formatDate(profile?.created_at)}</span>
             </div>
           </div>
-          <Button variant="outline" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" /> Sign out
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" asChild>
+              <Link to="/app/onboarding">Replay welcome tour</Link>
+            </Button>
+            <Button variant="outline" onClick={handleSignOut}>
+              <LogOut className="h-4 w-4" /> Sign out
+            </Button>
+          </div>
         </CardContent>
       </Card>
 

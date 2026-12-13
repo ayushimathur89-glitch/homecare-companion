@@ -1,7 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Building2, Check, Home as HomeIcon, Plus, Sparkles, Trees } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bell,
+  Building2,
+  Check,
+  ClipboardCheck,
+  History,
+  Home as HomeIcon,
+  Plus,
+  ShieldCheck,
+  Sparkles,
+  Trees,
+} from "lucide-react";
 import { toast } from "sonner";
 import { BrandMark } from "@/components/BrandMark";
 import { Badge } from "@/components/ui/badge";
@@ -25,11 +38,35 @@ const APPLIANCE_PRESETS = [
   { key: "geyser", name: "Geyser / Water Heater", label: "Geyser" },
 ];
 
+const TOUR_FEATURES = [
+  {
+    icon: History,
+    title: "Home Service Vault",
+    desc: "Save past AC, RO, cleaning, and repair visits — paste a quick note and let AI organise it, or use approximate dates.",
+  },
+  {
+    icon: Sparkles,
+    title: "Honest AI Maintenance Planner",
+    desc: "See what may need attention based on your actual records and general guidance, with zero artificial demand.",
+  },
+  {
+    icon: Bell,
+    title: "Reminders, Calendar & Nudges",
+    desc: "Convert suggestions into reminders, track them in List or Calendar view, and opt in to browser or daily email nudges.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Service Brief & Provider Readiness",
+    desc: "Generate checklists and questions before a visit, and explore services on Urban Company when ready (never booked automatically).",
+  },
+];
+
 export function OnboardingPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
 
-  const [step, setStep] = useState(1);
+  // Step 0 is the Welcome & Feature Introduction; Steps 1-5 are Home Setup
+  const [step, setStep] = useState(0);
   const [homeType, setHomeType] = useState<"apartment" | "independent_house" | "villa" | "other">("apartment");
   const [homeName, setHomeName] = useState("My Home");
   const [city, setCity] = useState("");
@@ -39,6 +76,16 @@ export function OnboardingPage() {
   const [customAppliance, setCustomAppliance] = useState("");
   const [customList, setCustomList] = useState<string[]>([]);
   const [preferences, setPreferences] = useState("");
+
+  const skipMut = useMutation({
+    mutationFn: () => api.updateMe({ onboarded: true }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
+      navigate("/app");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const finishMut = useMutation({
     mutationFn: async (nextRoute: string) => {
@@ -88,14 +135,14 @@ export function OnboardingPage() {
   return (
     <div className="min-h-screen bg-[#f4f8fd] px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-6 flex items-center justify-between">
           <BrandMark />
-          <Badge variant="blue">Step {step} of 5</Badge>
+          <Badge variant="blue">{step === 0 ? "Welcome" : `Step ${step} of 5`}</Badge>
         </div>
 
         {/* Progress bar */}
-        <div className="mb-6 grid grid-cols-5 gap-2">
-          {[1, 2, 3, 4, 5].map((n) => (
+        <div className="mb-6 grid grid-cols-6 gap-2">
+          {[0, 1, 2, 3, 4, 5].map((n) => (
             <div
               key={n}
               className={`h-1.5 rounded-full transition-colors ${n <= step ? "bg-[#0b1f3a]" : "bg-slate-200"}`}
@@ -103,7 +150,45 @@ export function OnboardingPage() {
           ))}
         </div>
 
-        <Card>
+        <Card className="overflow-hidden">
+          {step === 0 && (
+            <>
+              <div className="relative bg-gradient-to-br from-[#0b1f3a] via-[#133159] to-[#1d4478] p-6 text-white">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <Badge className="mb-2 bg-white/15 text-[#9cc3ff] border-0">
+                      <ShieldCheck className="h-3.5 w-3.5" /> Welcome to HomeCare Companion
+                    </Badge>
+                    <h1 className="font-display text-2xl font-bold">Your home’s memory &amp; planning assistant</h1>
+                    <p className="mt-1 text-sm text-slate-200">
+                      Here’s what you can do in this MVP — everything stays private to your account.
+                    </p>
+                  </div>
+                  <img
+                    src="/images/hero-home.jpg"
+                    alt="HomeCare Companion preview"
+                    className="hidden h-20 w-28 shrink-0 rounded-2xl border border-white/20 object-cover sm:block"
+                  />
+                </div>
+              </div>
+
+              <CardContent className="grid gap-3 pt-6 sm:grid-cols-2">
+                {TOUR_FEATURES.map((f) => {
+                  const Icon = f.icon;
+                  return (
+                    <div key={f.title} className="rounded-2xl border border-slate-100 bg-[#f4f8fd]/70 p-4">
+                      <div className="mb-2.5 flex h-9 w-9 items-center justify-center rounded-xl bg-[#0b1f3a] text-[#9cc3ff]">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <h3 className="font-display text-sm font-semibold text-[#0b1f3a]">{f.title}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">{f.desc}</p>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </>
+          )}
+
           {step === 1 && (
             <>
               <CardHeader>
@@ -254,7 +339,11 @@ export function OnboardingPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <Button className="w-full justify-between" onClick={() => finishMut.mutate("/app/services/new")} disabled={finishMut.isPending}>
+                <Button
+                  className="w-full justify-between"
+                  onClick={() => finishMut.mutate("/app/services/new")}
+                  disabled={finishMut.isPending}
+                >
                   <span>Yes, log a previous service now</span>
                   <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -273,17 +362,23 @@ export function OnboardingPage() {
 
           {/* Footer navigation */}
           <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
-            {step > 1 ? (
+            {step > 0 ? (
               <Button variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={finishMut.isPending}>
                 <ArrowLeft className="h-4 w-4" /> Back
               </Button>
             ) : (
-              <Button variant="ghost" onClick={() => finishMut.mutate("/app")} disabled={finishMut.isPending}>
+              <Button variant="ghost" onClick={() => skipMut.mutate()} disabled={skipMut.isPending}>
                 Skip setup
               </Button>
             )}
 
-            {step < 5 && (
+            {step === 0 && (
+              <Button onClick={() => setStep(1)}>
+                Set up my home <ArrowRight className="h-4 w-4" />
+              </Button>
+            )}
+
+            {step >= 1 && step < 5 && (
               <div className="flex items-center gap-2">
                 {step >= 2 && step <= 4 && (
                   <Button variant="ghost" onClick={() => setStep((s) => s + 1)}>

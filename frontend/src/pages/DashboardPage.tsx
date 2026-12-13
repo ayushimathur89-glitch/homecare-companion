@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -21,6 +21,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { DemoBanner } from "@/components/DemoBanner";
 import { NudgeBanner } from "@/components/NudgeBanner";
 import { PageHero } from "@/components/PageHero";
+import { UrbanCompanyButton } from "@/components/UrbanCompanyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +32,7 @@ import { maybeNotifyDueReminders } from "@/lib/notifications";
 import { formatCurrency, formatDate, relativeDueLabel } from "@/lib/utils";
 
 export function DashboardPage() {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const labelFor = useCategoryLabel();
   const { data: meta } = useMeta();
@@ -38,11 +40,21 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!data) return;
+    // Automatically guide brand-new users through the welcome & setup flow once.
+    if (
+      !data.profile.onboarded &&
+      data.counts.homes === 0 &&
+      data.counts.services === 0 &&
+      data.counts.pending_reminders === 0
+    ) {
+      navigate("/app/onboarding", { replace: true });
+      return;
+    }
     const today = new Date().toISOString().slice(0, 10);
     const dueToday = data.upcoming.filter((r) => r.due_date === today);
     const first = data.overdue[0] ?? dueToday[0];
     maybeNotifyDueReminders(data.overdue.length, dueToday.length, first?.title);
-  }, [data]);
+  }, [data, navigate]);
 
   const loadDemoMut = useMutation({
     mutationFn: api.loadDemo,
@@ -292,7 +304,8 @@ export function DashboardPage() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <UrbanCompanyButton label="Explore on Urban Company" />
                         <Button
                           size="sm"
                           variant="outline"

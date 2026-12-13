@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHero } from "@/components/PageHero";
+import { UrbanCompanyButton } from "@/components/UrbanCompanyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -206,6 +207,7 @@ export function InsightsPage() {
                     <Button size="sm" variant="outline" onClick={() => openConvertModal(s)}>
                       <Pencil className="h-3.5 w-3.5" /> Edit &amp; convert
                     </Button>
+                    <UrbanCompanyButton />
                     <Button size="sm" variant="ghost" onClick={() => dismissMut.mutate(s.id)} disabled={dismissMut.isPending}>
                       <X className="h-3.5 w-3.5" /> Dismiss
                     </Button>
