@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Copy,
-  ExternalLink,
   HelpCircle,
   History,
   Info,
@@ -19,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHero } from "@/components/PageHero";
+import { UrbanCompanyButton } from "@/components/UrbanCompanyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,7 @@ import { Input, Label, Textarea } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useCategoryLabel, useMeta } from "@/hooks/useMeta";
 import { api } from "@/lib/api";
-import { URBAN_COMPANY_PUBLIC_URL, URGENCY_META } from "@/lib/constants";
+import { URGENCY_META } from "@/lib/constants";
 import { prepBriefFormSchema, type PrepBrief, type PrepBriefDraft, type PrepBriefFormValues } from "@/lib/schemas";
 import { formatDate } from "@/lib/utils";
 
@@ -501,11 +501,7 @@ export function PreparePage() {
                   <p className="text-xs text-slate-600">
                     Ready to arrange a visit? Use any provider you prefer — HomeCare Companion never books on your behalf.
                   </p>
-                  <Button size="sm" variant="outline" asChild className="shrink-0 bg-white">
-                    <a href={URBAN_COMPANY_PUBLIC_URL} target="_blank" rel="noopener noreferrer">
-                      Open Urban Company <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                  </Button>
+                  <UrbanCompanyButton label="Explore on Urban Company" />
                 </div>
               </CardContent>
             </Card>
